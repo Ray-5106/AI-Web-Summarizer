@@ -130,12 +130,18 @@ async function downloadHtml(startUrl) {
 
 const clean = (s) => s.replace(/\s+/g, " ").trim();
 
+// "Some headline | Site Name" -> "Some headline"
+function stripSiteName(title) {
+  const cut = title.replace(/\s+[|–—-]\s+[^|–—]{2,40}$/, "");
+  return cut.length >= 15 ? cut : title;
+}
+
 // Pulls the readable text out of raw HTML
 export function extractText(html) {
   const $ = cheerio.load(html);
 
-  const title = clean(
-    $('meta[property="og:title"]').attr("content") || $("title").first().text() || $("h1").first().text() || ""
+  const title = stripSiteName(
+    clean($('meta[property="og:title"]').attr("content") || $("title").first().text() || $("h1").first().text() || "")
   );
   const description = clean(
     $('meta[name="description"]').attr("content") || $('meta[property="og:description"]').attr("content") || ""

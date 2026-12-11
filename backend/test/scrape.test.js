@@ -42,6 +42,13 @@ test("extractText falls back to body text when there are no paragraph tags", () 
   assert.match(page.text, /solar panels/);
 });
 
+test("site name is removed from the end of page titles", () => {
+  const page = extractText("<html><head><title>Chennai Metro Phase 2 explained | City Desk</title></head><body></body></html>");
+  assert.equal(page.title, "Chennai Metro Phase 2 explained");
+  const short = extractText("<html><head><title>Home - BBC</title></head><body></body></html>");
+  assert.equal(short.title, "Home - BBC");
+});
+
 test("parseUrl adds https and rejects bad input", () => {
   assert.equal(parseUrl("example.com/page").href, "https://example.com/page");
   assert.throws(() => parseUrl(""), /paste a URL/);
