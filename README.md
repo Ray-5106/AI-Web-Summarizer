@@ -2,7 +2,7 @@
 
 Paste the link to any web page and Gist gives you a short summary and the key points. The backend downloads the page, pulls out the main text and sends it to a free AI model (Google Gemini) to summarise.
 
-**Live demo:** LIVE_URL_HERE
+**Live demo:** https://gist-ai-summarizer.netlify.app
 
 ![Gist home page](docs/home.jpg)
 
