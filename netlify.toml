@@ -1,0 +1,12 @@
+# Netlify deploy: the React build is served as a static site and the
+# backend logic runs as serverless functions under /api/*
+[build]
+  command = "npm ci --prefix backend && npm ci --prefix frontend && npm run build --prefix frontend"
+  publish = "frontend/dist"
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  node_bundler = "esbuild"
