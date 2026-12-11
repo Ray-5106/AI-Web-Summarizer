@@ -1,0 +1,13 @@
+{
+  "name": "ai-web-summarizer",
+  "private": true,
+  "type": "module",
+  "description": "Root package so Netlify Functions can find the backend's dependencies",
+  "scripts": {
+    "build": "npm ci --prefix backend && npm ci --prefix frontend && npm run build --prefix frontend",
+    "test": "npm test --prefix backend"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0"
+  }
+}
