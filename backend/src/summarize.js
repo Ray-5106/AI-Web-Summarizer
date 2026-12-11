@@ -54,7 +54,7 @@ async function postJson(url, headers, body) {
 function friendlyError(provider, status, data) {
   const detail = data?.error?.message || "";
   if (status === 401 || status === 403 || (status === 400 && /api key/i.test(detail))) {
-    return new AiError(`The ${provider} API key was rejected. Check the key in your .env file.`, 500);
+    return new AiError(`The ${provider} API key was rejected. Check the key in backend/.env (or in the host's environment variables).`, 500);
   }
   if (status === 429) {
     return new AiError(`The free ${provider} quota is used up for now. Wait a minute and try again.`, 429);
