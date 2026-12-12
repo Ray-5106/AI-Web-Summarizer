@@ -6,6 +6,10 @@ Paste the link to any web page and Gist gives you a short summary and the key po
 
 ![Gist home page](docs/home.jpg)
 
+| Loading state | Summary of a real page |
+| --- | --- |
+| ![Loading state](docs/loading.jpg) | ![Summary card](docs/result.jpg) |
+
 ## Tech stack
 
 | Part | What I used |
@@ -120,7 +124,7 @@ Successful reply (200):
     "points": ["Key point", "Key point", "Key point"],
     "readingTimeMinutes": 9,
     "provider": "Gemini",
-    "model": "gemini-flash-latest"
+    "model": "gemini-flash-lite-latest"
   }
 }
 ```
@@ -130,12 +134,12 @@ If something goes wrong the reply has a normal HTTP error code and `{ "error": "
 ## How the scraping works
 
 1. The URL is checked first. Only `http` and `https` links are allowed, and links that point to localhost or private network addresses are refused, so the server cannot be used to reach internal machines. Redirects are followed by hand so every hop gets the same check.
-2. The page is downloaded with a 15 second timeout and a 3 MB size limit.
+2. The page is downloaded with a 10 second timeout and a 3 MB size limit.
 3. cheerio removes scripts, styles, navigation bars, headers, footers, sidebars, forms and common ad or cookie blocks.
 4. If the page has an `<article>` or `<main>` element, only that part is used. Then the text of headings, paragraphs, list items and quotes is collected line by line.
 5. The text is cut to 12,000 characters so it stays within the free tier limits, then sent to Gemini with a prompt that asks for JSON (a short summary, 3 to 5 key points and the reading time).
 
-If Gemini fails and a Groq key is also set, the server tries Groq instead.
+The default model is `gemini-flash-lite-latest`. I tried the full Flash model first, but it was taking 30 to 40 seconds per request when busy, which is longer than Netlify allows a function to run. Flash-Lite replies in 1 to 2 seconds and the summaries are still good. You can pick another model with `GEMINI_MODEL` in `.env`. If Gemini fails and a Groq key is also set, the server tries Groq instead.
 
 ## Deploying
 

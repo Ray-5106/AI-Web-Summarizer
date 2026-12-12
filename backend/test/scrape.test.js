@@ -45,6 +45,8 @@ test("extractText falls back to body text when there are no paragraph tags", () 
 test("site name is removed from the end of page titles", () => {
   const page = extractText("<html><head><title>Chennai Metro Phase 2 explained | City Desk</title></head><body></body></html>");
   assert.equal(page.title, "Chennai Metro Phase 2 explained");
+  const wiki = extractText("<html><head><title>Web scraping - Wikipedia</title></head><body></body></html>");
+  assert.equal(wiki.title, "Web scraping");
   const short = extractText("<html><head><title>Home - BBC</title></head><body></body></html>");
   assert.equal(short.title, "Home - BBC");
 });

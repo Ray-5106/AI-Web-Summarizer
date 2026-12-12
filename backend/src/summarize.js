@@ -1,7 +1,9 @@
 // Talks to the AI provider. Gemini is the default, Groq is the backup.
 // Both have free tiers, and both are called with plain fetch so no SDKs are needed.
 
-const AI_TIMEOUT_MS = 30000;
+// Netlify cuts functions off at 30 s, and the page fetch can take up to 10 s,
+// so the AI gets 16 s. That way the user always gets a proper error message back.
+const AI_TIMEOUT_MS = 16000;
 
 export class AiError extends Error {
   constructor(message, status = 502) {
@@ -44,7 +46,7 @@ async function postJson(url, headers, body) {
     const data = await res.json().catch(() => ({}));
     return { status: res.status, data };
   } catch (err) {
-    if (err.name === "AbortError") throw new AiError("The AI took too long to answer. Try again.", 504);
+    if (err.name === "AbortError") throw new AiError("The AI took too long to answer. Try again in a moment.", 504);
     throw new AiError("Couldn't reach the AI service.");
   } finally {
     clearTimeout(timer);
@@ -56,6 +58,9 @@ function friendlyError(provider, status, data) {
   if (status === 401 || status === 403 || (status === 400 && /api key/i.test(detail))) {
     return new AiError(`The ${provider} API key was rejected. Check the key in backend/.env (or in the host's environment variables).`, 500);
   }
+  if (status === 503) {
+    return new AiError(`${provider} is busy right now. Try again in a few seconds.`, 503);
+  }
   if (status === 429) {
     return new AiError(`The free ${provider} quota is used up for now. Wait a minute and try again.`, 429);
   }
@@ -63,9 +68,9 @@ function friendlyError(provider, status, data) {
 }
 
 async function callGemini(prompt, apiKey) {
-  // gemini-flash-latest always points at the newest Flash model,
-  // the fixed name is a fallback in case the alias isn't available on a key
-  const models = [process.env.GEMINI_MODEL || "gemini-flash-latest", "gemini-2.5-flash"];
+  // Flash-Lite answers in about a second, the full Flash model can take 30 s+ when busy.
+  // The "-latest" alias tracks the newest version, the fixed name is a backup.
+  const models = [process.env.GEMINI_MODEL || "gemini-flash-lite-latest", "gemini-3.5-flash-lite"];
   let lastError;
   for (const model of [...new Set(models)]) {
     const { status, data } = await postJson(
@@ -82,7 +87,8 @@ async function callGemini(prompt, apiKey) {
       return { text, model };
     }
     lastError = friendlyError("Gemini", status, data);
-    if (status !== 404) break; // only try the next model if this one doesn't exist
+    // try the backup model only if this one doesn't exist or is overloaded
+    if (status !== 404 && status !== 503) break;
   }
   throw lastError;
 }

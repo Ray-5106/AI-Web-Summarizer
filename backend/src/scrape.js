@@ -2,7 +2,7 @@ import * as cheerio from "cheerio";
 import dns from "node:dns/promises";
 import net from "node:net";
 
-const FETCH_TIMEOUT_MS = 15000;
+const FETCH_TIMEOUT_MS = 10000;
 const MAX_HTML_BYTES = 3 * 1024 * 1024; // 3 MB is plenty for a normal article
 const MAX_TEXT_CHARS = 12000; // keeps the prompt small enough for free tiers
 
@@ -133,7 +133,7 @@ const clean = (s) => s.replace(/\s+/g, " ").trim();
 // "Some headline | Site Name" -> "Some headline"
 function stripSiteName(title) {
   const cut = title.replace(/\s+[|–—-]\s+[^|–—]{2,40}$/, "");
-  return cut.length >= 15 ? cut : title;
+  return cut.length >= 8 ? cut : title;
 }
 
 // Pulls the readable text out of raw HTML
